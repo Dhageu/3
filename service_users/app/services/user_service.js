@@ -10,6 +10,22 @@ export class UserService {
     return user;
   }
 
+  static async getAllUsers() {
+    const cachedUsers = await redisClient.get('user:all');
+
+    if (cachedUsers) {
+      return JSON.parse(cachedUsers);
+    }
+
+    const users = await UserModel.getAll();
+
+    if (users && users.length != 0) {
+      await redisClient.setEx('user:all', 300, JSON.stringify(users));
+    }
+
+    return users;
+  }
+
   static async getUserById(id) {
     const cacheKey = `user:${id}`;
     
@@ -20,7 +36,7 @@ export class UserService {
 
     const user = await UserModel.findById(id);
     
-    if (user) {
+    if (user && user.length != 0) {
       await redisClient.setEx(cacheKey, 300, JSON.stringify(user));
     }
     

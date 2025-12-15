@@ -70,6 +70,7 @@ const managementCircuit = new CircuitBreaker(async (url, options = {}) => {
 // функции резервирования (fallback functions)
 usersCircuit.fallback(() => ({error: 'Users service temporarily unavailable'}));
 ordersCircuit.fallback(() => ({error: 'Orders service temporarily unavailable'}));
+managementCircuit.fallback(() => ({error: 'Management service temporarily unavailable'}));
 
 // роутинги с circuit breaker
 app.get('/users/:userId', async (req, res) => {
@@ -160,7 +161,12 @@ app.post('/orders', async (req, res) => {
             });
             res.status(201).json(order);
         } else {
-            res.status(400).json({error: 'Product quantity is 0'});
+            if (quantity == -1) {
+                console.log("Конец");
+                res.status(201).json(order);
+            } else {
+                res.status(400).json({error: 'Product quantity is 0'});
+            }
         }
     } catch (error) {
         res.status(500).json({error: 'POST /orders error'});
@@ -216,6 +222,27 @@ app.get('/orders/health', async (req, res) => {
         res.status(500).json({error: 'Internal server error'});
     }
 });
+
+app.get('/management/', async (req, res) => {
+    try {
+        const managements = await managementCircuit.fire(`${process.env.MANAGEMENT_SERVICE_URL}/management/`);
+        res.json(managements);
+    } catch (error) {
+        res.status(500).json({error: 'Internal server error'});
+    }
+});
+
+app.put('/management/:id', async (req, res) => {
+    try {
+        const management = await managementCircuit.fire(`${process.env.MANAGEMENT_SERVICE_URL}/management/${req.params.id}`, {
+            method: 'PUT',
+            data: req.body
+        });
+        res.json(management);
+    } catch (error) {
+        res.status(500).json({error: 'Internal server error'});
+    }
+}); 
 
 app.get('/management/product', async (req, res) => {
     try {

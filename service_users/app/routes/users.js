@@ -7,10 +7,22 @@ const router = express.Router();
 router.get('/:id', async (req, res) => {
   try {
     const user = await UserService.getUserById(req.params.id);
-    if (!user) {
+    if (!user || user.length == 0) {
       return res.status(404).json({ error: 'User not found' });
     }
     res.json(user);
+  } catch (error) {
+    res.status(500).json({ error: error.message });
+  }
+});
+
+router.get('/', async (req, res) => {
+  try {
+    const users = await UserService.getAllUsers();
+    if (!users || users.length == 0) {
+      return res.status(404).json({ error: 'Users not found' });
+    }
+    res.json(users);
   } catch (error) {
     res.status(500).json({ error: error.message });
   }

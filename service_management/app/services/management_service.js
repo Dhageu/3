@@ -8,6 +8,22 @@ export class ManagementService {
         return newManagement;
     }
 
+    static async getAllManagement() {
+        const cachedManagements = await redisClient.get('management:all');
+
+        if (cachedManagements) {
+            return JSON.parse(cachedManagements);
+        }
+
+        const managements = await ManagementModel.getAll();
+
+        if (managements && managements.length != 0) {
+            await redisClient.setEx('management:all', 300, JSON.stringify(managements));
+        }
+
+        return managements;
+    }
+
     static async getManagementById(id) {
         const cachedManagement = await redisClient.get(`management:${id}`);
 
@@ -17,7 +33,7 @@ export class ManagementService {
 
         const management = await ManagementModel.getById(id);
 
-        if (management) {
+        if (management && management.length != 0) {
             await redisClient.setEx(`management:${id}`, 300, JSON.stringify(management));
         }
 
@@ -30,6 +46,8 @@ export class ManagementService {
 
         if (decreasedQuantity) {
             await redisClient.del(`management:${product}`);
+            await redisClient.del('management:all');
+            await redisClient.del(`management:${decreasedQuantity.id}`);
         }
 
         return decreasedQuantity;
@@ -44,7 +62,7 @@ export class ManagementService {
 
         const management = await ManagementModel.getByProduct(product);
 
-        if (management) {
+        if (management && management.length != 0) {
             await redisClient.setEx(`management:${product}`, 300, JSON.stringify(management));
         }
 
@@ -56,6 +74,7 @@ export class ManagementService {
 
         if (updatedManagement) {
             await redisClient.del(`management:${id}`);
+            await redisClient.del('management:all');
         }
 
         return updatedManagement;

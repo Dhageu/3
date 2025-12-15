@@ -9,6 +9,9 @@ export class OrderModel {
 
     static async getAll() {
         const result = await query('SELECT * FROM orders');
+        if (result.rows.length == 0) {
+            await query("TRUNCATE TABLE orders RESTART IDENTITY");
+        }
         return result.rows;
     }
 
@@ -25,6 +28,6 @@ export class OrderModel {
 
     static async delete(order_id) {
         const result = await query('DELETE FROM orders WHERE id = $1 RETURNING *', [order_id]);
-        return result.rows;
+        return result.rows[0];
     }
 };

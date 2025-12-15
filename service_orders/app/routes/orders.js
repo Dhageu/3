@@ -8,7 +8,7 @@ router.get('/', async (req, res) => {
     try {
         const orders = await OrderService.getOrderAll();
 
-        if (!orders) {
+        if (!orders || orders.length == 0) {
             return res.status(404).json({error: "Orders not found"});
         }
 
@@ -22,7 +22,7 @@ router.get('/:id', async (req, res) => {
     try {
         const order = await OrderService.getOrderById(req.params.id);
 
-        if (!order) {
+        if (!order || order.length == 0) {
             return res.status(404).json({error: "Order not found"});
         }
 

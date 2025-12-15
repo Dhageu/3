@@ -19,7 +19,7 @@ export class OrderService {
 
         const orders = await OrderModel.getAll();
 
-        if (orders) {
+        if (orders && orders.length != 0) {
             await redisClient.setEx(`order:all`, 300, JSON.stringify(orders)); 
         }
 
@@ -36,7 +36,7 @@ export class OrderService {
 
         const order = await OrderModel.getById(order_id);
     
-        if (order) {
+        if (order && order.length != 0) {
             await redisClient.setEx(`order:${order_id}`, 300, JSON.stringify(order));
         }
         

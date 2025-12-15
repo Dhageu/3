@@ -8,8 +8,8 @@ router.get(`/product`, async (req, res) => {
     try {
         const management = await ManagementService.getManagementByProduct(req.query.product);
 
-        if (!management) {
-            return res.status(404).json({error: "Management not found"});
+        if (!management || management.length == 0) {
+            return res.json({"quantity": -1});
         }
 
         return res.json(management);
@@ -48,6 +48,20 @@ router.get('/:id', async (req, res) => {
         }
 
         return res.json(management);
+    } catch (error) {
+        return res.status(500).json({error: error.message});
+    }
+});
+
+router.get('/', async (req, res) => {
+    try {
+        const managements = await ManagementService.getAllManagement();
+
+        if (!managements || managements.length == 0) {
+            return res.status(404).json({error: "Managements not found"});
+        }
+
+        return res.json(managements);
     } catch (error) {
         return res.status(500).json({error: error.message});
     }
